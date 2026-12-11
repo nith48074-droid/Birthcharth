@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171329">
+<title>PalmVision AI | Birth Chart</title>
+<style>
+:root{--bg:#100d20;--panel:#1c1831;--panel2:#28213f;--gold:#e8c77e;--muted:#c0b8d0;--line:#403653;--white:#fffaf1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#35264f 0,#100d20 48%);color:var(--white);font-family:system-ui,-apple-system,"Noto Sans Khmer",sans-serif;min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:26px 16px 50px}.header{text-align:center;margin-bottom:24px}.brand{color:var(--gold);letter-spacing:3px;font-size:12px}.header h1{font:500 clamp(30px,6vw,46px) Georgia,serif;margin:9px 0}.header p{color:var(--muted);margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:16px}.panel{background:#1c1831ee;border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 18px 50px #0003}.panel h2{font-size:17px;color:var(--gold);margin:0 0 16px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#100d20;color:var(--white);font:inherit;color-scheme:dark}
+button{width:100%;padding:13px;margin-top:17px;border:0;border-radius:10px;background:linear-gradient(110deg,#f0d895,#c39b58);color:#21182a;font-weight:800;font-size:15px;cursor:pointer}
+.small{font-size:11px;color:var(--muted);line-height:1.65;margin-top:12px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{background:linear-gradient(145deg,#2a2343,#1c1831);border:1px solid var(--line);border-radius:15px;padding:15px;min-height:130px}.symbol{font-size:25px}.label{font-size:11px;letter-spacing:1px;color:var(--muted);margin-top:6px}.value{font:25px Georgia,serif;color:var(--gold);margin:6px 0}.desc{font-size:12px;color:var(--muted);line-height:1.5}
+.khmer{margin-top:13px;background:#211c38;border:1px solid #75603b;border-radius:15px;padding:16px}.khmer h3{margin:0 0 10px;color:var(--gold);font-size:16px}.khmer-date{font-size:17px;line-height:1.8}.animal{font-size:24px;color:var(--gold);margin-top:8px}.animal-list{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.animal-item{background:#2a2343;border-radius:9px;padding:9px 4px;text-align:center;font-size:12px}.animal-item.active{outline:1px solid var(--gold);background:#463752}.animal-item b{display:block;font-size:19px}
+.houses{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.house{background:#28213f;padding:9px 5px;border-radius:9px;text-align:center}.house b{display:block;color:var(--gold);font-size:11px}.house span{font-size:12px}
+.notice{font-size:11px;color:#c7bdd7;line-height:1.6;margin-top:14px}.error{color:#ffb8b8}.footer{text-align:center;color:#9289a7;font-size:11px;margin-top:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}@media(max-width:430px){.cards{grid-template-columns:1fr 1fr}.animal-list{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script src="https://cdn.jsdelivr.net/gh/ThyrithSor/momentkh@3.0.3/momentkh.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="header"><div class="brand">PALMVISION AI</div><h1>Birth Chart & Khmer Zodiac</h1><p>Western Astrology · ប្រតិទិនចន្ទគតិខ្មែរ · ឆ្នាំសត្វ</p></header>
+<main class="grid">
+<section class="panel">
+<h2>✦ Birth Information · ព័ត៌មានកំណើត</h2>
+<label for="date">ថ្ងៃខែឆ្នាំកំណើត</label><input id="date" type="date" value="2006-07-22">
+<label for="time">ម៉ោងកំណើត</label><input id="time" type="time" value="12:00">
+<label for="place">ទីកន្លែងកំណើត</label><input id="place" value="Phnom Penh, Cambodia">
+<label for="lat">Latitude</label><input id="lat" type="number" step="0.0001" value="11.5564">
+<label for="lon">Longitude</label><input id="lon" type="number" step="0.0001" value="104.9282">
+<label for="tz">UTC Offset (ម៉ោង)</label><input id="tz" type="number" step="0.5" value="7">
+<button id="run">គណនា Birth Chart ✦</button>
+<div class="small">Phnom Penh: Latitude 11.5564, Longitude 104.9282, UTC+7។ ប្រសិនបើកើតនៅទីកន្លែងផ្សេង សូមកែតម្រូវកូអរដោនេ និង UTC Offset។</div>
+</section>
+<section class="panel">
+<h2>✧ Your Reading · លទ្ធផលរបស់អ្នក</h2>
+<div class="cards">
+<div class="card"><div class="symbol">☀️</div><div class="label">SUN SIGN</div><div class="value" id="sun">—</div><div class="desc" id="sunText">រាសីព្រះអាទិត្យ</div></div>
+<div class="card"><div class="symbol">🌙</div><div class="label">MOON SIGN</div><div class="value" id="moon">—</div><div class="desc" id="moonText">រាសីព្រះចន្ទ</div></div>
+<div class="card"><div class="symbol">↗️</div><div class="label">RISING / ASCENDANT</div><div class="value" id="rising">—</div><div class="desc" id="risingText">រាសីឡើង</div></div>
+<div class="card"><div class="symbol">🪐</div><div class="label">12 HOUSES</div><div class="value" id="houseTitle">—</div><div class="desc">ផ្ទះទាំង ១២ តាមប្រព័ន្ធ Whole Sign</div></div>
+</div>
+<div class="khmer">
+<h3>🇰🇭 Khmer Birth Calendar · ប្រតិទិនខ្មែរ</h3>
+<div class="khmer-date" id="khmerDate">កំពុងរង់ចាំការគណនា...</div>
+<div class="animal" id="animal">ឆ្នាំសត្វ៖ —</div>
+<div class="desc" id="weekday">ថ្ងៃកំណើត៖ —</div>
+<div class="animal-list" id="animalList"></div>
+</div>
+<div class="khmer" style="margin-top:13px">
+<h3>12 Houses Overview</h3><div class="houses" id="houses"></div>
+</div>
+<div class="notice" id="notice">ចំណាំ៖ ការបកស្រាយរាសីជាជំនឿសម្រាប់ការកម្សាន្ត មិនមែនជាការព្យាករណ៍តាមវិទ្យាសាស្ត្រទេ។</div>
+</section>
+</main>
+<div class="footer">PalmVision AI · Educational prototype · Khmer calendar powered by MomentKH (MIT)</div>
+</div>
+<script>
+const signs=["Aries ♈","Taurus ♉","Gemini ♊","Cancer ♋","Leo ♌","Virgo ♍","Libra ♎","Scorpio ♏","Sagittarius ♐","Capricorn ♑","Aquarius ♒","Pisces ♓"];
+const signKh=["មេស","ឧសភ","មិថុន","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ","មករា","កុម្ភៈ","មីនា"];
+const traits=["ភាពក្លាហាន និងការចាប់ផ្ដើម","ស្ថិរភាព និងការអត់ធ្មត់","ការប្រាស្រ័យទាក់ទង និងការចង់ដឹង","ការយកចិត្តទុកដាក់ និងអារម្មណ៍","ភាពច្នៃប្រឌិត និងភាពជឿជាក់","ការរៀបចំ និងការវិភាគ","តុល្យភាព និងភាពសហការ","ភាពស៊ីជម្រៅ និងការផ្លាស់ប្តូរ","ការផ្សងព្រេង និងការស្វែងយល់","វិន័យ និងការទទួលខុសត្រូវ","គំនិតថ្មី និងឯករាជ្យភាព","ការស្រមើស្រមៃ និងមេត្តាករុណា"];
+const animals=[["🐀","ជូត"],["🐂","ឆ្លូវ"],["🐅","ខាល"],["🐇","ថោះ"],["🐉","រោង"],["🐍","ម្សាញ់"],["🐎","មមី"],["🐐","មមែ"],["🐒","វក"],["🐓","រកា"],["🐕","ច"],["🐖","កុរ"]];
+const houseTopics=["ខ្លួនឯង","លុយ និងទ្រព្យ","ការសិក្សា","គ្រួសារ","ស្នេហា","ការងារប្រចាំថ្ងៃ","គូស្នេហ៍","ធនធានរួម","ការធ្វើដំណើរ","អាជីព","មិត្តភក្តិ","ពិភពខាងក្នុង"];
+const $=id=>document.getElementById(id), norm=x=>(x%360+360)%360, rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
+function jdFromDate(d){return d.getTime()/86400000+2440587.5}
+function sunLongitude(days){
+ const w=282.9404+4.70935e-5*days,e=.016709-1.151e-9*days,M=norm(356.047+0.9856002585*days);
+ const E=M+deg(e)*Math.sin(rad(M))*(1+e*Math.cos(rad(M)));
+ return norm(deg(Math.atan2(Math.sqrt(1-e*e)*Math.sin(rad(E)),Math.cos(rad(E))-e))+w);
+}
+function moonLongitude(days){
+ const N=norm(125.1228-.0529538083*days),i=5.1454,w=norm(318.0634+.1643573223*days),a=60.2666,e=.0549,M=norm(115.3654+13.0649929509*days);
+ const E=M+deg(e)*Math.sin(rad(M))*(1+e*Math.cos(rad(M))),xv=a*(Math.cos(rad(E))-e),yv=a*Math.sqrt(1-e*e)*Math.sin(rad(E));
+ const v=deg(Math.atan2(yv,xv)),r=Math.hypot(xv,yv);
+ const x=r*(Math.cos(rad(N))*Math.cos(rad(v+w))-Math.sin(rad(N))*Math.sin(rad(v+w))*Math.cos(rad(i)));
+ const y=r*(Math.sin(rad(N))*Math.cos(rad(v+w))+Math.cos(rad(N))*Math.sin(rad(v+w))*Math.cos(rad(i)));
+ let lon=norm(deg(Math.atan2(y,x)));
+ const Ms=norm(356.047+.9856002585*days),Ls=norm(Ms+282.9404+4.70935e-5*days),Lm=norm(N+w+M),D=norm(Lm-Ls),F=norm(Lm-N);
+ lon+=-1.274*Math.sin(rad(M-2*D))+.658*Math.sin(rad(2*D))-.186*Math.sin(rad(Ms-2*D))-.059*Math.sin(rad(2*M-2*D))-.057*Math.sin(rad(M-2*D+Ms))+.053*Math.sin(rad(M+2*D))+.046*Math.sin(rad(2*D-Ms))+.041*Math.sin(rad(M-Ms))-.035*Math.sin(rad(D))-.031*Math.sin(rad(M+Ms))-.015*Math.sin(rad(2*F-2*D))+.011*Math.sin(rad(M-4*D));
+ return norm(lon);
+}
+function ascendant(jd,lat,lon){
+ const T=(jd-2451545)/36525,gmst=norm(280.46061837+360.98564736629*(jd-2451545)+.000387933*T*T-T*T*T/38710000);
+ const lst=rad(norm(gmst+lon)),eps=rad(23.439291-.0130042*T),phi=rad(lat);
+ return norm(deg(Math.atan2(-Math.cos(lst),Math.sin(eps)*Math.tan(phi)+Math.cos(eps)*Math.sin(lst))));
+}
+function calculate(){
+ const date=$("date").value,time=$("time").value,lat=Number($("lat").value),lon=Number($("lon").value),tz=Number($("tz").value);
+ if(!date||!time||!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(tz)||Math.abs(lat)>90||Math.abs(lon)>180){$("notice").textContent="សូមពិនិត្យថ្ងៃខែឆ្នាំ ម៉ោង និងទីតាំងឲ្យបានត្រឹមត្រូវ។";return}
+ const [y,m,d]=date.split("-").map(Number),[h,min]=time.split(":").map(Number);
+ const utc=new Date(Date.UTC(y,m-1,d,h,min)-tz*3600000),jd=jdFromDate(utc),days=jd-2451543.5;
+ const sun=sunLongitude(days),moon=moonLongitude(days),asc=ascendant(jd,lat,lon),si=Math.floor(sun/30),mi=Math.floor(moon/30),ri=Math.floor(asc/30);
+ $("sun").textContent=signs[si];$("sunText").textContent=traits[si];
+ $("moon").textContent=signs[mi];$("moonText").textContent=traits[mi]+" · គណនាបឋម";
+ $("rising").textContent=signs[ri];$("risingText").textContent=traits[ri]+" · គណនាបឋម";
+ $("houseTitle").textContent="Whole Sign";
+ $("houses").innerHTML=Array.from({length:12},(_,i)=>{let ix=(ri+i)%12;return `<div class="house"><b>HOUSE ${i+1} · ${signs[ix]}</b><span>${houseTopics[i]}</span></div>`}).join("");
+ if(window.momentkh){
+   try{
+     const kh=momentkh.fromGregorian(y,m,d,h,min,0);
+     $("khmerDate").textContent=momentkh.format(kh);
+     const a=kh.khmer.animalYear,animal=animals[a]||["🐾",kh.khmer.animalYearName];
+     $("animal").textContent=`${animal[0]} ឆ្នាំ${animal[1]} · ${kh.khmer.sakName} · ព.ស. ${kh.khmer.beYear}`;
+     $("weekday").textContent=`ថ្ងៃកំណើត៖ ថ្ងៃ${kh.khmer.dayOfWeekName} · ថ្ងៃទី ${kh.khmer.day}${kh.khmer.moonPhaseName} ខែ${kh.khmer.monthName}`;
+     $("animalList").innerHTML=animals.map((v,i)=>`<div class="animal-item ${i===a?'active':''}"><b>${v[0]}</b>${v[1]}</div>`).join("");
+   }catch(e){$("khmerDate").textContent="មិនអាចបម្លែងកាលបរិច្ឆេទខ្មែរបាន។ សូមពិនិត្យ Internet connection។"}
+ }else{$("khmerDate").textContent="មិនអាចផ្ទុក MomentKH បាន។ សូមភ្ជាប់ Internet ហើយ Refresh។"}
+ $("notice").textContent=`ម៉ោង UTC ដែលប្រើ៖ ${utc.toISOString().replace("T"," ").slice(0,16)}។ Sun/Moon ប្រើរូបមន្តគណនាសាមញ្ញ និង Rising ប្រើ Local Sidereal Time; លទ្ធផល Moon/Rising អាចខុសពី Swiss Ephemeris។ Khmer lunar date ប្រើ MomentKH library។ សម្រាប់ការប្រើជាផ្លូវការ សូមផ្ទៀងផ្ទាត់ជាមួយប្រតិទិនខ្មែរដែលមានការទទួលស្គាល់។`;
+}
+$("run").addEventListener("click",calculate);
+calculate();
+</script>
+</body>
+</html>
